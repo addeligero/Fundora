@@ -20,7 +20,7 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  color: var(--ink);
+  color: var(--text);
 }
 .brand__mark {
   display: inline-flex;
@@ -30,13 +30,13 @@ defineProps<{
   height: 2rem;
   padding: 0.38rem;
   border-radius: 0.7rem;
-  background: var(--lime);
+  background: var(--primary);
 }
 .brand__bar {
   display: block;
   width: 0.27rem;
   border-radius: 99px;
-  background: var(--ink);
+  background: var(--background);
 }
 .brand__bar--one {
   height: 0.52rem;

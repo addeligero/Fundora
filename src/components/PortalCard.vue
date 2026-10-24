@@ -44,7 +44,7 @@ defineEmits<{ enter: [] }>()
 
 <style scoped>
 .portal-card {
-  color: var(--ink);
+  color: var(--text);
   transition:
     transform 0.25s ease,
     border-color 0.25s ease,
@@ -52,7 +52,7 @@ defineEmits<{ enter: [] }>()
 }
 .portal-card:hover {
   transform: translateY(-0.35rem);
-  border-color: var(--line-strong);
+  border-color: var(--primary);
   box-shadow: 0 1.5rem 3rem rgb(16 29 26 / 9%);
 }
 .portal-card__top {
@@ -66,7 +66,7 @@ defineEmits<{ enter: [] }>()
 }
 .portal-card--lime .portal-card__icon {
   background: var(--lime-soft);
-  color: var(--lime-dark);
+  color: var(--primary);
 }
 .portal-card--orange .portal-card__icon {
   background: var(--orange-soft);
@@ -85,7 +85,7 @@ defineEmits<{ enter: [] }>()
   color: var(--muted);
 }
 .portal-card__eyebrow {
-  color: var(--lime-dark);
+  color: var(--primary);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }

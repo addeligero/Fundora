@@ -22,7 +22,7 @@ defineProps<{
   padding-left: 0;
 }
 .feature-card__number {
-  color: var(--lime-dark);
+  color: var(--primary);
   font-family: 'DM Mono', monospace;
   font-size: 0.7rem;
 }

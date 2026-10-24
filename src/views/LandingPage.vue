@@ -125,23 +125,26 @@ function scrollTo(id: string) {
 </template>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 :root {
-  --ink: #18312a;
-  --ink-soft: #345048;
-  --muted: #71827c;
-  --muted-strong: #526760;
-  --paper: #f4f7f0;
-  --surface: #fff;
-  --line: #dce6dc;
-  --line-strong: #b9cbbb;
-  --lime: #b9e96b;
-  --lime-dark: #6a9631;
-  --lime-soft: #eff9dc;
-  --orange: #e88950;
-  --orange-soft: #fdf0e7;
-  --blue: #5d8bd2;
-  --blue-soft: #eaf0fb;
+  --background: #070c18;
+  --paper: #070c18;
+  --surface: #0d1526;
+  --text: #eef2ff;
+  --ink: #eef2ff;
+  --ink-soft: #a8bbdd;
+  --muted: #7a90b8;
+  --muted-strong: #a8bbdd;
+  --line: #1e2d4a;
+  --line-strong: #2a3d60;
+  --primary: #00c47c;
+  --lime: #00c47c;
+  --lime-dark: #00c47c;
+  --lime-soft: rgb(0 196 124 / 15%);
+  --orange: #f5b84b;
+  --orange-soft: rgb(245 184 75 / 15%);
+  --blue: #3d7aff;
+  --blue-soft: rgb(61 122 255 / 15%);
 }
 html {
   scroll-behavior: smooth;
@@ -149,15 +152,15 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Manrope', sans-serif;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
 }
 .landing-page {
   position: relative;
   overflow: hidden;
   min-height: 100vh;
-  background: var(--paper);
+  background: var(--background);
 }
 .landing-page__grid {
   position: absolute;
@@ -165,16 +168,16 @@ body {
   pointer-events: none;
   opacity: 0.55;
   background-image:
-    linear-gradient(rgb(188 204 190 / 20%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(188 204 190 / 20%) 1px, transparent 1px);
+    linear-gradient(rgb(30 45 74 / 24%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(30 45 74 / 24%) 1px, transparent 1px);
   background-size: 4rem 4rem;
   mask-image: linear-gradient(to bottom, black, transparent 70%);
 }
 .site-header {
   position: relative;
   z-index: 2;
-  border-bottom: 1px solid rgb(220 230 220 / 75%);
-  background: rgb(244 247 240 / 75%);
+  border-bottom: 1px solid rgb(30 45 74 / 75%);
+  background: rgb(7 12 24 / 82%);
   backdrop-filter: blur(1rem);
 }
 .site-header__nav {
@@ -227,13 +230,14 @@ body {
   max-width: 38rem;
   margin: 1.7rem 0 0;
   font-size: clamp(3.8rem, 7vw, 6.8rem);
-  font-weight: 800;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
   letter-spacing: -0.095em;
   line-height: 0.92;
 }
 .hero h1 em {
   display: block;
-  color: var(--lime-dark);
+  color: var(--primary);
   font-style: normal;
 }
 .hero__description {
@@ -274,7 +278,7 @@ body {
 .feature-band {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: rgb(255 255 255 / 38%);
+  background: rgb(13 21 38 / 62%);
 }
 .portal-section {
   padding-top: 7rem;
@@ -290,6 +294,8 @@ body {
 .portal-section h2 {
   max-width: 38rem;
   margin: 1rem 0 0;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
   font-size: clamp(2.2rem, 4vw, 3.7rem);
   letter-spacing: -0.08em;
   line-height: 0.98;
@@ -303,7 +309,7 @@ body {
 }
 .site-footer {
   border-top: 1px solid var(--line);
-  background: rgb(255 255 255 / 35%);
+  background: rgb(13 21 38 / 62%);
 }
 .site-footer__inner {
   display: flex;

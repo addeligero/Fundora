@@ -12,14 +12,15 @@ const vuetify = createVuetify({
     defaultTheme: 'fundora',
     themes: {
       fundora: {
-        dark: false,
+        dark: true,
         colors: {
-          background: '#f4f7f0',
-          surface: '#ffffff',
-          primary: '#b9e96b',
-          secondary: '#18312a',
-          info: '#5d8bd2',
-          warning: '#e88950',
+          background: '#070C18',
+          surface: '#0D1526',
+          primary: '#00C47C',
+          secondary: '#1A2744',
+          info: '#3D7AFF',
+          warning: '#F5B84B',
+          error: '#FF4D6A',
         },
       },
     },
