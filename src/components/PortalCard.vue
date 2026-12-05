@@ -106,6 +106,9 @@ defineProps<{
   line-height: 1.65;
 }
 .portal-card__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-top: 1.25rem;
 }
 @media (prefers-reduced-motion: reduce) {

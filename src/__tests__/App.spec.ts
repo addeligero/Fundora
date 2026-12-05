@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import App from '../App.vue'
 import vuetify from '../plugins/vuetify'
+import router from '../router'
 import LandingPage from '../views/LandingPage.vue'
 
 describe('App', () => {
@@ -39,5 +43,28 @@ describe('App', () => {
     expect(firstWeek.attributes('aria-pressed')).toBe('true')
     expect(wrapper.get('[aria-live="polite"]').text()).toContain('Week 1 ₱465,000')
     wrapper.unmount()
+  })
+
+  it('opens each Vuetify workspace from the landing page', async () => {
+    const routes = createRouter({ history: createMemoryHistory(), routes: router.options.routes })
+    await routes.push('/')
+    const wrapper = mount(App, { global: { plugins: [createPinia(), routes, vuetify] } })
+    try {
+      for (const [role, view] of [
+        ['Administrator', 'Recent borrowers'],
+        ['Collector', 'Assigned borrowers'],
+        ['Borrower', 'Payment history'],
+      ]) {
+        const link = wrapper.get(`a[aria-label="Open ${role} workspace"]`)
+        await routes.push(link.attributes('href')!)
+        await wrapper.vm.$nextTick()
+        expect(wrapper.get('h1').text()).toBe(role)
+        expect(wrapper.text()).toContain(view)
+        await routes.push('/')
+        await wrapper.vm.$nextTick()
+      }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

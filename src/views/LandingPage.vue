@@ -29,6 +29,7 @@ const portals = [
     title: 'Administrator',
     description: 'Manage loans, borrowers, collections, and investor shares.',
     tone: 'lime' as const,
+    route: 'admin',
     summary: [
       { label: 'Active loans', value: '86' },
       { label: 'GCash reports to verify', value: '12' },
@@ -41,6 +42,7 @@ const portals = [
     title: 'Collector',
     description: 'Review assigned accounts and know exactly who needs a follow-up.',
     tone: 'orange' as const,
+    route: 'collector',
     summary: [
       { label: 'Assigned accounts', value: '14' },
       { label: 'Follow-ups due today', value: '3' },
@@ -53,6 +55,7 @@ const portals = [
     title: 'Borrower',
     description: 'Track loan progress and report GCash payments in a few taps.',
     tone: 'blue' as const,
+    route: 'borrower',
     summary: [
       { label: 'Remaining loan balance', value: '₱8,520' },
       { label: 'Next installment', value: '₱1,480' },
@@ -125,21 +128,33 @@ const portals = [
             <p class="kicker">Three views, one source of truth</p>
             <h2 id="portal-heading">Enter the workspace built for your role.</h2>
           </div>
-          <p>Choose a role to preview its workspace with sample data.</p>
+          <p>Choose a role to explore the workspace with sample data.</p>
         </div>
         <v-row class="portal-grid">
-          <v-col v-for="{ summary, ...portal } in portals" :key="portal.number" cols="12" md="4">
+          <v-col
+            v-for="{ summary, route, ...portal } in portals"
+            :key="portal.number"
+            cols="12"
+            md="4"
+          >
             <v-dialog max-width="520" :aria-labelledby="`portal-demo-${portal.number}`">
               <template #activator="{ props }">
                 <PortalCard v-bind="portal">
                   <template #action>
                     <v-btn
+                      :to="{ name: route }"
+                      :aria-label="`Open ${portal.title} workspace`"
+                      variant="flat"
+                      color="primary"
+                      >Open workspace</v-btn
+                    >
+                    <v-btn
                       v-bind="props"
-                      variant="tonal"
+                      variant="text"
                       color="primary"
                       :aria-label="`Preview ${portal.title} workspace`"
                     >
-                      Preview workspace <v-icon end icon="mdi-arrow-right" />
+                      Preview
                     </v-btn>
                   </template>
                 </PortalCard>
@@ -160,8 +175,9 @@ const portals = [
                     </dl>
                   </v-card-text>
                   <v-card-actions class="justify-end px-6 pb-5">
-                    <v-btn variant="tonal" color="primary" @click="isActive.value = false"
-                      >Close preview</v-btn
+                    <v-btn variant="text" @click="isActive.value = false">Close preview</v-btn>
+                    <v-btn :to="{ name: route }" color="primary" variant="flat"
+                      >Open workspace</v-btn
                     >
                   </v-card-actions>
                 </v-card>
