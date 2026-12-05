@@ -6,8 +6,6 @@ defineProps<{
   description: string
   tone: 'lime' | 'orange' | 'blue'
 }>()
-
-defineEmits<{ enter: [] }>()
 </script>
 
 <template>
@@ -17,7 +15,6 @@ defineEmits<{ enter: [] }>()
     height="100%"
     variant="outlined"
     hover
-    @click="$emit('enter')"
   >
     <v-card-text class="pa-6">
       <div class="portal-card__top">
@@ -37,7 +34,7 @@ defineEmits<{ enter: [] }>()
       <span class="portal-card__eyebrow">{{ eyebrow }}</span>
       <h3>{{ title }}</h3>
       <p>{{ description }}</p>
-      <span class="portal-card__action">Enter portal <b>→</b></span>
+      <div class="portal-card__action"><slot name="action" /></div>
     </v-card-text>
   </v-card>
 </template>
@@ -50,7 +47,8 @@ defineEmits<{ enter: [] }>()
     border-color 0.25s ease,
     box-shadow 0.25s ease;
 }
-.portal-card:hover {
+.portal-card:hover,
+.portal-card:focus-within {
   transform: translateY(-0.35rem);
   border-color: var(--primary);
   box-shadow: 0 1.5rem 3rem rgb(16 29 26 / 9%);
@@ -108,17 +106,15 @@ defineEmits<{ enter: [] }>()
   line-height: 1.65;
 }
 .portal-card__action {
-  display: inline-flex;
-  gap: 0.5rem;
-  margin-top: 2rem;
-  color: var(--muted-strong);
-  font-size: 0.82rem;
-  font-weight: 700;
+  margin-top: 1.25rem;
 }
-.portal-card__action b {
-  transition: transform 0.2s ease;
-}
-.portal-card:hover .portal-card__action b {
-  transform: translateX(0.25rem);
+@media (prefers-reduced-motion: reduce) {
+  .portal-card {
+    transition: none;
+  }
+  .portal-card:hover,
+  .portal-card:focus-within {
+    transform: none;
+  }
 }
 </style>

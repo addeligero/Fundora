@@ -1,5 +1,15 @@
 <script setup lang="ts">
-const bars = [34, 44, 39, 58, 51, 69, 63, 82, 75, 94]
+import { computed, ref } from 'vue'
+
+const balances = [465000, 600000, 535000, 790000, 695000, 940000, 860000, 1120000, 1185000, 1284500]
+const latestBalance = Math.max(...balances)
+const selectedWeek = ref(balances.length - 1)
+const currency = new Intl.NumberFormat('en-PH', {
+  style: 'currency',
+  currency: 'PHP',
+  maximumFractionDigits: 0,
+})
+const selectedBalance = computed(() => currency.format(balances[selectedWeek.value]!))
 const stats = [
   { label: 'Active loans', value: '86' },
   { label: 'Collection rate', value: '94.2%', accent: true },
@@ -14,24 +24,32 @@ const stats = [
         <div class="preview-window__dots" aria-hidden="true">
           <span></span><span></span><span></span>
         </div>
-        <span>Live portfolio view</span>
+        <span>Sample portfolio</span>
       </div>
       <v-card-text class="preview-window__body">
         <div class="preview-window__heading">
           <div>
             <p class="eyebrow">Outstanding portfolio</p>
-            <strong>₱1,284,500</strong>
+            <strong>{{ currency.format(latestBalance) }}</strong>
           </div>
           <span class="growth">+8.4%</span>
         </div>
-        <div class="bar-chart" aria-label="Portfolio growth chart">
-          <span v-for="(bar, index) in bars" :key="bar" class="bar-chart__item"
-            ><i
-              :class="{ 'bar-chart__item--current': index === bars.length - 1 }"
-              :style="{ height: `${bar}%` }"
-            ></i
-          ></span>
+        <div class="bar-chart" role="group" aria-label="Weekly portfolio balances">
+          <button
+            v-for="(balance, index) in balances"
+            :key="index"
+            class="bar-chart__item"
+            type="button"
+            :aria-label="`Week ${index + 1}, ${currency.format(balance)}`"
+            :aria-pressed="selectedWeek === index"
+            @click="selectedWeek = index"
+          >
+            <span :style="{ height: `${(balance / latestBalance) * 100}%` }"></span>
+          </button>
         </div>
+        <p class="bar-chart__selection" aria-live="polite">
+          Week {{ selectedWeek + 1 }} <strong>{{ selectedBalance }}</strong>
+        </p>
         <div class="preview-stats">
           <div v-for="stat in stats" :key="stat.label" class="preview-stat">
             <span>{{ stat.label }}</span
@@ -133,7 +151,7 @@ const stats = [
   align-items: flex-end;
   gap: 0.4rem;
   height: 8rem;
-  margin: 2rem 0;
+  margin: 1.5rem 0 0.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line);
 }
@@ -141,21 +159,39 @@ const stats = [
   display: flex;
   align-items: flex-end;
   height: 100%;
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 0;
+  cursor: pointer;
 }
-.bar-chart__item i {
+.bar-chart__item span {
   width: 100%;
   border-radius: 0.2rem 0.2rem 0 0;
   background: var(--line-strong);
   transition: background 0.2s ease;
 }
-.bar-chart__item:hover i,
-.bar-chart__item--current {
-  background: var(--lime-dark) !important;
+.bar-chart__item:hover span,
+.bar-chart__item[aria-pressed='true'] span {
+  background: var(--lime-dark);
+}
+.bar-chart__item:focus-visible {
+  outline: 2px solid var(--lime-dark);
+  outline-offset: 2px;
+}
+.bar-chart__selection {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--muted-strong);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+}
+.bar-chart__selection strong {
+  color: var(--ink);
 }
 .preview-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.6rem;
 }
 .preview-stat {
@@ -259,6 +295,12 @@ const stats = [
   font-size: 0.68rem;
 }
 @media (max-width: 640px) {
+  .bar-chart {
+    gap: 0.2rem;
+  }
+  .preview-stat {
+    padding-inline: 0.5rem;
+  }
   .preview-note {
     right: 0.5rem;
   }

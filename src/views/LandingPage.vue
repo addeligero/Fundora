@@ -29,6 +29,11 @@ const portals = [
     title: 'Administrator',
     description: 'Manage loans, borrowers, collections, and investor shares.',
     tone: 'lime' as const,
+    summary: [
+      { label: 'Active loans', value: '86' },
+      { label: 'GCash reports to verify', value: '12' },
+      { label: 'Outstanding portfolio', value: '₱1,284,500' },
+    ],
   },
   {
     number: '02',
@@ -36,6 +41,11 @@ const portals = [
     title: 'Collector',
     description: 'Review assigned accounts and know exactly who needs a follow-up.',
     tone: 'orange' as const,
+    summary: [
+      { label: 'Assigned accounts', value: '14' },
+      { label: 'Follow-ups due today', value: '3' },
+      { label: 'Verified collections today', value: '₱4,440' },
+    ],
   },
   {
     number: '03',
@@ -43,32 +53,37 @@ const portals = [
     title: 'Borrower',
     description: 'Track loan progress and report GCash payments in a few taps.',
     tone: 'blue' as const,
+    summary: [
+      { label: 'Remaining loan balance', value: '₱8,520' },
+      { label: 'Next installment', value: '₱1,480' },
+      { label: 'Last GCash report', value: 'Verified' },
+    ],
   },
 ]
-
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-}
 </script>
 
 <template>
   <div class="landing-page bg-background">
     <div class="landing-page__grid" aria-hidden="true"></div>
     <header class="site-header">
-      <v-container class="site-header__nav" aria-label="Primary navigation">
+      <v-container
+        tag="nav"
+        class="landing-container site-header__nav"
+        aria-label="Primary navigation"
+      >
         <a class="site-header__logo" href="#top" aria-label="Fundora home"><BrandMark /></a>
         <div class="site-header__links d-none d-sm-flex">
-          <v-btn variant="text" size="small" @click="scrollTo('features')">Platform</v-btn>
-          <v-btn variant="text" size="small" @click="scrollTo('portals')">Portals</v-btn>
+          <v-btn variant="text" size="small" href="#features">Platform</v-btn>
+          <v-btn variant="text" size="small" href="#portals">Portals</v-btn>
         </div>
-        <v-btn color="secondary" class="site-header__cta" elevation="2" @click="scrollTo('portals')"
-          >Open demo <span>↗</span></v-btn
-        >
+        <v-btn color="secondary" class="site-header__cta" elevation="2" href="#portals">
+          Open demo <v-icon end icon="mdi-arrow-up-right" />
+        </v-btn>
       </v-container>
     </header>
 
     <main id="top">
-      <v-container class="hero">
+      <v-container class="landing-container hero">
         <div class="hero__copy">
           <p class="kicker"><span></span> Lending clarity for Philippine teams</p>
           <h1>Every loan.<em>One clear story.</em></h1>
@@ -77,12 +92,10 @@ function scrollTo(id: string) {
             verification, Fundora keeps every peso and every promise in view.
           </p>
           <div class="hero__actions">
-            <v-btn color="primary" size="large" @click="scrollTo('portals')"
-              >Explore the workspace <span>→</span></v-btn
-            >
-            <v-btn variant="outlined" color="secondary" size="large" @click="scrollTo('features')"
-              >See how it works</v-btn
-            >
+            <v-btn color="primary" size="large" href="#portals">
+              Explore the workspace <v-icon end icon="mdi-arrow-right" />
+            </v-btn>
+            <v-btn variant="outlined" size="large" href="#features">See how it works</v-btn>
           </div>
           <div class="hero__proof">
             <span>✓</span><span>Diminishing balance</span><span>✓</span
@@ -92,31 +105,75 @@ function scrollTo(id: string) {
         <PortfolioPreview />
       </v-container>
 
-      <section id="features" class="feature-band">
-        <v-container
+      <section id="features" class="feature-band" tabindex="-1" aria-label="Platform features">
+        <v-container class="landing-container"
           ><v-row class="feature-grid"
             ><v-col v-for="feature in features" :key="feature.number" cols="12" md="4"
               ><FeatureCard v-bind="feature" /></v-col></v-row
         ></v-container>
       </section>
 
-      <v-container id="portals" class="portal-section">
+      <v-container
+        id="portals"
+        tag="section"
+        class="landing-container portal-section"
+        tabindex="-1"
+        aria-labelledby="portal-heading"
+      >
         <div class="portal-section__heading">
           <div>
             <p class="kicker">Three views, one source of truth</p>
-            <h2>Enter the workspace built for your role.</h2>
+            <h2 id="portal-heading">Enter the workspace built for your role.</h2>
           </div>
-          <p>This demo opens instantly, so you can explore each experience without credentials.</p>
+          <p>Choose a role to preview its workspace with sample data.</p>
         </div>
-        <v-row class="portal-grid"
-          ><v-col v-for="portal in portals" :key="portal.number" cols="12" md="4"
-            ><PortalCard v-bind="portal" @enter="scrollTo('top')" /></v-col
-        ></v-row>
+        <v-row class="portal-grid">
+          <v-col v-for="{ summary, ...portal } in portals" :key="portal.number" cols="12" md="4">
+            <v-dialog max-width="520" :aria-labelledby="`portal-demo-${portal.number}`">
+              <template #activator="{ props }">
+                <PortalCard v-bind="portal">
+                  <template #action>
+                    <v-btn
+                      v-bind="props"
+                      variant="tonal"
+                      color="primary"
+                      :aria-label="`Preview ${portal.title} workspace`"
+                    >
+                      Preview workspace <v-icon end icon="mdi-arrow-right" />
+                    </v-btn>
+                  </template>
+                </PortalCard>
+              </template>
+              <template #default="{ isActive }">
+                <v-card rounded="xl">
+                  <v-card-text class="pa-6">
+                    <p class="kicker">Sample workspace</p>
+                    <h2 :id="`portal-demo-${portal.number}`" class="mt-2 mb-2">
+                      {{ portal.title }}
+                    </h2>
+                    <p>{{ portal.description }}</p>
+                    <dl class="portal-demo__summary mt-5">
+                      <div v-for="item in summary" :key="item.label">
+                        <dt>{{ item.label }}</dt>
+                        <dd>{{ item.value }}</dd>
+                      </div>
+                    </dl>
+                  </v-card-text>
+                  <v-card-actions class="justify-end px-6 pb-5">
+                    <v-btn variant="tonal" color="primary" @click="isActive.value = false"
+                      >Close preview</v-btn
+                    >
+                  </v-card-actions>
+                </v-card>
+              </template>
+            </v-dialog>
+          </v-col>
+        </v-row>
       </v-container>
     </main>
 
     <footer class="site-footer">
-      <v-container class="site-footer__inner">
+      <v-container class="landing-container site-footer__inner">
         <BrandMark /><span>Philippine lending management, made clear.</span
         ><small>10% monthly · Diminishing balance · GCash + Cash</small>
       </v-container>
@@ -158,7 +215,7 @@ body {
 }
 .landing-page {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   min-height: 100vh;
   background: var(--background);
 }
@@ -174,19 +231,30 @@ body {
   mask-image: linear-gradient(to bottom, black, transparent 70%);
 }
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 2;
   border-bottom: 1px solid rgb(30 45 74 / 75%);
   background: rgb(7 12 24 / 82%);
   backdrop-filter: blur(1rem);
 }
+.landing-page .landing-container {
+  width: calc(100% - 2 * clamp(1rem, 4vw, 4rem));
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+#top,
+#features,
+#portals {
+  scroll-margin-top: 5.5rem;
+}
 .site-header__nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: calc(100% - 6rem);
-  max-width: 108rem;
-  padding: 0;
+  gap: 0.75rem;
+  padding-block: 0;
   min-height: 5rem;
 }
 .site-header__logo {
@@ -204,8 +272,6 @@ body {
   grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
   align-items: center;
   gap: clamp(3rem, 8vw, 7rem);
-  width: calc(100% - 6rem);
-  max-width: 108rem;
   min-height: 45rem;
   padding: 7rem 0 8rem;
 }
@@ -289,14 +355,6 @@ body {
   border-bottom: 1px solid var(--line);
   background: rgb(13 21 38 / 62%);
 }
-.feature-band > .v-container,
-.portal-section,
-.site-footer__inner {
-  width: calc(100% - 6rem);
-  max-width: 108rem;
-  padding-right: 0;
-  padding-left: 0;
-}
 .portal-section {
   padding-top: 7rem;
   padding-bottom: 8rem;
@@ -323,6 +381,18 @@ body {
   color: var(--muted);
   font-size: 0.82rem;
   line-height: 1.7;
+}
+.portal-demo__summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.portal-demo__summary dd {
+  color: var(--primary);
+  font-weight: 700;
 }
 .site-footer {
   border-top: 1px solid var(--line);
@@ -354,21 +424,26 @@ body {
     transform: translateY(0);
   }
 }
-@media (max-width: 800px) {
-  .site-header__nav,
-  .hero,
-  .feature-band > .v-container,
-  .portal-section,
-  .site-footer__inner {
-    width: calc(100% - 3rem);
-  }
+@media (max-width: 959px) {
   .hero {
     grid-template-columns: 1fr;
+    justify-items: center;
     min-height: auto;
     padding-top: 5rem;
   }
   .hero__copy {
     max-width: 40rem;
+    text-align: center;
+  }
+  .hero__copy .kicker,
+  .hero__actions,
+  .hero__proof {
+    justify-content: center;
+  }
+  .hero h1,
+  .hero__description,
+  .hero > .preview-shell {
+    margin-inline: auto;
   }
   .hero h1 {
     font-size: clamp(3.7rem, 15vw, 6rem);
@@ -379,13 +454,6 @@ body {
   }
 }
 @media (max-width: 640px) {
-  .site-header__nav,
-  .hero,
-  .feature-band > .v-container,
-  .portal-section,
-  .site-footer__inner {
-    width: calc(100% - 2rem);
-  }
   .site-header__cta {
     min-height: 2.5rem;
     padding-inline: 0.8rem;
@@ -411,6 +479,14 @@ body {
   }
   .site-footer__inner small {
     margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero__copy {
+    animation: none;
   }
 }
 </style>
