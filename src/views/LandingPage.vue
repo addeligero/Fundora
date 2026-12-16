@@ -74,12 +74,27 @@ const portals = [
         class="landing-container site-header__nav"
         aria-label="Primary navigation"
       >
-        <a class="site-header__logo" href="#top" aria-label="Fundora home"><BrandMark /></a>
+        <RouterLink
+          class="site-header__logo"
+          :to="{ name: 'home', hash: '#top' }"
+          aria-label="Fundora home"
+        >
+          <BrandMark />
+        </RouterLink>
         <div class="site-header__links d-none d-sm-flex">
-          <v-btn variant="text" size="small" href="#features">Platform</v-btn>
-          <v-btn variant="text" size="small" href="#portals">Portals</v-btn>
+          <v-btn variant="text" size="small" :to="{ name: 'home', hash: '#features' }"
+            >Platform</v-btn
+          >
+          <v-btn variant="text" size="small" :to="{ name: 'home', hash: '#portals' }"
+            >Portals</v-btn
+          >
         </div>
-        <v-btn color="secondary" class="site-header__cta" elevation="2" href="#portals">
+        <v-btn
+          color="secondary"
+          class="site-header__cta"
+          elevation="2"
+          :to="{ name: 'home', hash: '#portals' }"
+        >
           Open demo <v-icon end icon="mdi-arrow-up-right" />
         </v-btn>
       </v-container>
@@ -95,10 +110,12 @@ const portals = [
             verification, Fundora keeps every peso and every promise in view.
           </p>
           <div class="hero__actions">
-            <v-btn color="primary" size="large" href="#portals">
+            <v-btn color="primary" size="large" :to="{ name: 'home', hash: '#portals' }">
               Explore the workspace <v-icon end icon="mdi-arrow-right" />
             </v-btn>
-            <v-btn variant="outlined" size="large" href="#features">See how it works</v-btn>
+            <v-btn variant="outlined" size="large" :to="{ name: 'home', hash: '#features' }"
+              >See how it works</v-btn
+            >
           </div>
           <div class="hero__proof">
             <span>✓</span><span>Diminishing balance</span><span>✓</span

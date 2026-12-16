@@ -34,7 +34,7 @@ npm install
 1. Run `supabase/setup.sql` in a new project's SQL Editor if the schema has not been created.
 2. Create the administrator in **Authentication → Users** with the email and password they will use to sign in. Run `supabase/administrator.sql` for the configured account. Update the UUID in that script when setting up a different account.
 3. Copy `.env.example` to `.env.local`. Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project's **Connect** dialog.
-4. Start or restart Vite, open `/workspace/admin`, and sign in.
+4. Start or restart Vite, open `/#/workspace/admin`, and sign in.
 
 Create a collector from the **Borrowers** tab before adding the first loan. The borrower and collector demo portals still use browser storage.
 
@@ -49,6 +49,8 @@ npm run dev
 ```sh
 npm run build
 ```
+
+Serve the contents of `dist/` with any static HTTP server. Workspace links use hash routing, so opening or refreshing `/#/workspace/admin`, `/#/workspace/collector`, or `/#/workspace/borrower` works without server rewrite rules.
 
 ### Run Unit Tests with [Vitest](https://vitest.dev/)
 
