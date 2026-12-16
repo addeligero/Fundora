@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { money, type Payment } from '@/stores/loanSchedule'
 import { collectorName } from '@/stores/seedLoans'
+import { inject } from 'vue'
+import { adminLendingKey } from '@/stores/adminLending'
 
 defineProps<{ entries: (Payment & { borrowerName?: string })[] }>()
+const nameFor = inject(adminLendingKey, null)?.collectorName ?? collectorName
 </script>
 
 <template>
@@ -24,7 +27,7 @@ defineProps<{ entries: (Payment & { borrowerName?: string })[] }>()
         <td>{{ entry.borrowerName ?? entry.borrowerId }}</td>
         <td>{{ entry.method === 'gcash' ? 'GCash' : 'Cash' }}</td>
         <td>{{ money(entry.amount) }}</td>
-        <td>{{ collectorName(entry.recordedBy) }}</td>
+        <td>{{ nameFor(entry.recordedBy) }}</td>
         <td>{{ entry.reference ?? entry.id }}</td>
       </tr>
     </tbody>

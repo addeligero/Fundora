@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useLending, type Account } from '@/stores/lending'
+import { adminLendingKey } from '@/stores/adminLending'
 import { cents, money, today, type Method } from '@/stores/loanSchedule'
 
 const props = defineProps<{ account: Account; installmentId?: string; collectorId?: string }>()
 const emit = defineEmits<{ close: []; saved: [receipt: string] }>()
-const lending = useLending()
+const lending = inject(adminLendingKey, null) ?? useLending()
 const available = computed(() => props.account.installments.filter((item) => item.remaining))
 const installmentId = ref(props.installmentId ?? available.value[0]?.id ?? '')
 const installment = computed(() => available.value.find((item) => item.id === installmentId.value))
@@ -14,6 +15,7 @@ const date = ref(today())
 const method = ref<Method>('cash')
 const reference = ref('')
 const error = ref('')
+const saving = ref(false)
 watch(
   installmentId,
   () => {
@@ -22,9 +24,12 @@ watch(
   { immediate: true },
 )
 
-function save() {
+async function save() {
+  if (saving.value) return
+  saving.value = true
+  error.value = ''
   try {
-    const receipt = lending.recordPayment({
+    const receipt = await lending.recordPayment({
       borrowerId: props.account.id,
       installmentId: installmentId.value,
       amount: cents(amount.value),
@@ -36,6 +41,8 @@ function save() {
     emit('saved', receipt)
   } catch (issue) {
     error.value = (issue as Error).message
+  } finally {
+    saving.value = false
   }
 }
 </script>
@@ -43,6 +50,7 @@ function save() {
 <template>
   <v-dialog
     :model-value="true"
+    :persistent="saving"
     max-width="520"
     aria-labelledby="record-payment-heading"
     @update:model-value="!$event && $emit('close')"
@@ -103,8 +111,10 @@ function save() {
           />
         </v-card-text>
         <v-card-actions class="justify-end px-6 pb-5">
-          <v-btn variant="text" @click="$emit('close')">Cancel</v-btn
-          ><v-btn color="primary" variant="flat" type="submit">Save payment</v-btn>
+          <v-btn variant="text" :disabled="saving" @click="$emit('close')">Cancel</v-btn
+          ><v-btn color="primary" variant="flat" type="submit" :loading="saving"
+            >Save payment</v-btn
+          >
         </v-card-actions>
       </form>
     </v-card>

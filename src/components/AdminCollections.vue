@@ -1,21 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import PaymentLedger from './PaymentLedger.vue'
-import { useLending } from '@/stores/lending'
-import { cents, money, scheduleFor, today } from '@/stores/loanSchedule'
-import { collectorName } from '@/stores/seedLoans'
+import { useAdminLending } from '@/stores/adminLending'
+import { cents, money, today } from '@/stores/loanSchedule'
 
 const emit = defineEmits<{ borrower: [id: string] }>()
-const lending = useLending()
+const lending = useAdminLending()
+const { collectorName } = lending
 const reportDate = ref(today())
 const names = computed(() => new Map(lending.accounts.map((item) => [item.id, item.name])))
-const due = computed(() =>
-  lending.accounts.flatMap((account) =>
-    scheduleFor(account, lending.state.payments, reportDate.value)
+const due = computed(() => {
+  const paidByInstallment = new Map<string, number>()
+  for (const payment of lending.state.payments) {
+    if (payment.date <= reportDate.value) {
+      paidByInstallment.set(
+        payment.installmentId,
+        (paidByInstallment.get(payment.installmentId) ?? 0) + payment.amount,
+      )
+    }
+  }
+  return lending.accounts.flatMap((account) =>
+    account.installments
       .filter((item) => item.due === reportDate.value)
-      .map((installment) => ({ account, installment })),
-  ),
-)
+      .map((installment) => ({
+        account,
+        installment,
+        remaining: Math.max(0, installment.amount - (paidByInstallment.get(installment.id) ?? 0)),
+      })),
+  )
+})
 const received = computed(() =>
   lending.state.payments
     .filter((item) => item.date === reportDate.value)
@@ -48,6 +61,7 @@ const note = ref('')
 const decision = ref('Approve')
 const error = ref('')
 const message = ref('')
+const saving = ref(false)
 
 function start(item: NonNullable<typeof review.value>) {
   review.value = item
@@ -58,10 +72,12 @@ function start(item: NonNullable<typeof review.value>) {
   reviewing.value = true
 }
 
-function save() {
-  if (!review.value) return
+async function save() {
+  if (!review.value || saving.value) return
+  saving.value = true
+  error.value = ''
   try {
-    lending.reviewReport(
+    await lending.reviewReport(
       review.value.id,
       decision.value === 'Approve' ? { amount: cents(approval.value) } : { note: note.value },
     )
@@ -72,6 +88,8 @@ function save() {
     reviewing.value = false
   } catch (issue) {
     error.value = (issue as Error).message
+  } finally {
+    saving.value = false
   }
 }
 </script>
@@ -128,7 +146,7 @@ function save() {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="{ account, installment } in due" :key="installment.id">
+        <tr v-for="{ account, installment, remaining } in due" :key="installment.id">
           <td>
             <v-btn
               variant="text"
@@ -140,7 +158,7 @@ function save() {
           </td>
           <td>{{ collectorName(account.collectorId) }}</td>
           <td>{{ money(installment.amount) }}</td>
-          <td>{{ money(installment.remaining) }}</td>
+          <td>{{ money(remaining) }}</td>
         </tr>
       </tbody>
     </v-table>
@@ -260,7 +278,12 @@ function save() {
     <p v-else class="text-medium-emphasis">No {{ queue.toLowerCase() }} installments.</p>
   </v-card>
 
-  <v-dialog v-model="reviewing" max-width="500" aria-labelledby="gcash-review-heading">
+  <v-dialog
+    v-model="reviewing"
+    :persistent="saving"
+    max-width="500"
+    aria-labelledby="gcash-review-heading"
+  >
     <v-card v-if="review" rounded="xl">
       <form @submit.prevent="save">
         <v-card-text class="pa-6">
@@ -297,8 +320,12 @@ function save() {
           />
         </v-card-text>
         <v-card-actions class="justify-end px-6 pb-5"
-          ><v-btn variant="text" @click="reviewing = false">Cancel</v-btn
-          ><v-btn type="submit" :color="decision === 'Approve' ? 'primary' : 'error'" variant="flat"
+          ><v-btn variant="text" :disabled="saving" @click="reviewing = false">Cancel</v-btn
+          ><v-btn
+            type="submit"
+            :loading="saving"
+            :color="decision === 'Approve' ? 'primary' : 'error'"
+            variant="flat"
             >{{ decision }} report</v-btn
           ></v-card-actions
         >

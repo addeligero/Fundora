@@ -29,6 +29,15 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 npm install
 ```
 
+### Administrator workspace
+
+1. Run `supabase/setup.sql` in a new project's SQL Editor if the schema has not been created.
+2. Create the administrator in **Authentication → Users** with the email and password they will use to sign in. Run `supabase/administrator.sql` for the configured account. Update the UUID in that script when setting up a different account.
+3. Copy `.env.example` to `.env.local`. Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project's **Connect** dialog.
+4. Start or restart Vite, open `/workspace/admin`, and sign in.
+
+Create a collector from the **Borrowers** tab before adding the first loan. The borrower and collector demo portals still use browser storage.
+
 ### Compile and Hot-Reload for Development
 
 ```sh

@@ -4,15 +4,20 @@ import InstallmentTable from './InstallmentTable.vue'
 import GCashInstructions from './GCashInstructions.vue'
 import PaymentLedger from './PaymentLedger.vue'
 import RecordPaymentDialog from './RecordPaymentDialog.vue'
-import { useLending } from '@/stores/lending'
+import { useAdminLending } from '@/stores/adminLending'
 import { agreementText, cents, money, schedules, today, type Schedule } from '@/stores/loanSchedule'
-import { collectorName, collectors } from '@/stores/seedLoans'
 
 const selectedId = defineModel<string>({ required: true })
-const lending = useLending()
+const lending = useAdminLending()
+const { collectorName } = lending
 const search = ref('')
 const status = ref('All statuses')
 const adding = ref(false)
+const addingCollector = ref(false)
+const collectorNameInput = ref('')
+const collectorUserId = ref('')
+const collectorError = ref('')
+const saving = ref(false)
 const recording = ref('')
 const showingQR = ref(false)
 const receipt = ref('')
@@ -27,7 +32,8 @@ const freshForm = () => ({
   disbursedOn: today(),
   schedule: 'monthly' as Schedule,
   months: '6',
-  collectorId: collectors[0]!.id,
+  collectorId: lending.state.collectors[0]?.id ?? '',
+  userId: '',
   agreement: '',
 })
 const form = ref(freshForm())
@@ -49,10 +55,13 @@ const accounts = computed(() => {
   )
 })
 
-function save() {
+async function save() {
+  if (saving.value) return
+  saving.value = true
+  error.value = ''
   const { amount, months, ...details } = form.value
   try {
-    selectedId.value = lending.addBorrower({
+    selectedId.value = await lending.addBorrower({
       ...details,
       principal: cents(amount),
       months: Number(months),
@@ -60,6 +69,29 @@ function save() {
     adding.value = false
   } catch (issue) {
     error.value = (issue as Error).message
+  } finally {
+    saving.value = false
+  }
+}
+
+function openCollectorForm() {
+  collectorNameInput.value = ''
+  collectorUserId.value = ''
+  collectorError.value = ''
+  addingCollector.value = true
+}
+
+async function saveCollector() {
+  if (saving.value) return
+  saving.value = true
+  collectorError.value = ''
+  try {
+    await lending.addCollector(collectorNameInput.value, collectorUserId.value)
+    addingCollector.value = false
+  } catch (issue) {
+    collectorError.value = (issue as Error).message
+  } finally {
+    saving.value = false
   }
 }
 
@@ -143,7 +175,7 @@ function paymentSaved(id: string) {
       <v-card rounded="xl"
         ><v-card-text class="pa-6"
           ><h2 id="gcash-details-heading" class="mb-3">GCash payment details</h2>
-          <GCashInstructions :amount="account.next ? money(account.next.remaining) : undefined"
+          <GCashInstructions live :amount="account.next ? money(account.next.remaining) : undefined"
         /></v-card-text>
         <v-card-actions class="justify-end px-6 pb-5"
           ><v-btn variant="text" @click="showingQR = false">Close</v-btn></v-card-actions
@@ -155,10 +187,21 @@ function paymentSaved(id: string) {
   <v-card v-else class="workspace__panel" variant="outlined" rounded="xl">
     <div class="workspace__toolbar">
       <h2>Borrowers</h2>
-      <v-btn color="primary" prepend-icon="mdi-account-plus-outline" @click="openForm"
-        >Add borrower</v-btn
-      >
+      <div class="d-flex flex-wrap ga-2">
+        <v-btn variant="outlined" @click="openCollectorForm">Add collector</v-btn>
+        <v-btn
+          color="primary"
+          prepend-icon="mdi-account-plus-outline"
+          :disabled="!lending.state.collectors.length"
+          @click="openForm"
+        >
+          Add borrower
+        </v-btn>
+      </div>
     </div>
+    <p v-if="!lending.state.collectors.length" class="mb-4">
+      Add a collector before creating a loan.
+    </p>
     <div class="workspace__fields">
       <v-text-field
         v-model="search"
@@ -203,7 +246,45 @@ function paymentSaved(id: string) {
     <p v-else class="text-medium-emphasis">No borrowers match your search.</p>
   </v-card>
 
-  <v-dialog v-model="adding" max-width="740" aria-labelledby="borrower-form-heading">
+  <v-dialog
+    v-model="addingCollector"
+    :persistent="saving"
+    max-width="460"
+    aria-labelledby="collector-form-heading"
+  >
+    <v-card rounded="xl">
+      <form @submit.prevent="saveCollector">
+        <v-card-text class="pa-6">
+          <h2 id="collector-form-heading" class="mb-4">Add collector</h2>
+          <v-alert v-if="collectorError" type="error" variant="tonal" class="mb-4">{{
+            collectorError
+          }}</v-alert>
+          <v-text-field
+            v-model="collectorNameInput"
+            label="Full name"
+            variant="outlined"
+            required
+          />
+          <v-text-field
+            v-model="collectorUserId"
+            label="Supabase Auth user ID (optional)"
+            variant="outlined"
+          />
+        </v-card-text>
+        <v-card-actions class="justify-end px-6 pb-5">
+          <v-btn variant="text" :disabled="saving" @click="addingCollector = false">Cancel</v-btn>
+          <v-btn color="primary" type="submit" :loading="saving">Save collector</v-btn>
+        </v-card-actions>
+      </form>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-model="adding"
+    :persistent="saving"
+    max-width="740"
+    aria-labelledby="borrower-form-heading"
+  >
     <v-card rounded="xl">
       <form @submit.prevent="save">
         <v-card-text class="pa-6">
@@ -219,6 +300,11 @@ function paymentSaved(id: string) {
               required
             />
             <v-text-field v-model="form.email" label="Email" type="email" variant="outlined" />
+            <v-text-field
+              v-model="form.userId"
+              label="Supabase Auth user ID (optional)"
+              variant="outlined"
+            />
             <v-text-field v-model="form.address" label="Address" variant="outlined" required />
             <v-text-field
               v-model="form.gcashNumber"
@@ -228,7 +314,7 @@ function paymentSaved(id: string) {
             />
             <v-select
               v-model="form.collectorId"
-              :items="collectors"
+              :items="lending.state.collectors"
               item-title="name"
               item-value="id"
               label="Collector"
@@ -291,8 +377,10 @@ function paymentSaved(id: string) {
           >
         </v-card-text>
         <v-card-actions class="justify-end px-6 pb-5"
-          ><v-btn variant="text" @click="adding = false">Cancel</v-btn
-          ><v-btn type="submit" color="primary" variant="flat">Save borrower</v-btn></v-card-actions
+          ><v-btn variant="text" :disabled="saving" @click="adding = false">Cancel</v-btn
+          ><v-btn type="submit" color="primary" variant="flat" :loading="saving"
+            >Save borrower</v-btn
+          ></v-card-actions
         >
       </form>
     </v-card>

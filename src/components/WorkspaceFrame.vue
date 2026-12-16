@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BrandMark from './BrandMark.vue'
 
-defineProps<{ title: string; subtitle: string }>()
+withDefaults(defineProps<{ title: string; subtitle: string; demo?: boolean }>(), { demo: true })
 </script>
 
 <template>
@@ -11,12 +11,15 @@ defineProps<{ title: string; subtitle: string }>()
         <RouterLink to="/" class="text-decoration-none" aria-label="Fundora home"
           ><BrandMark
         /></RouterLink>
-        <v-btn to="/" variant="text" prepend-icon="mdi-arrow-left">Switch role</v-btn>
+        <div class="d-flex flex-wrap justify-end ga-2">
+          <v-btn to="/" variant="text" prepend-icon="mdi-arrow-left">Switch role</v-btn>
+          <slot name="header" />
+        </div>
       </v-container>
     </header>
     <v-container tag="main" class="workspace__container workspace__main">
       <div class="mb-6">
-        <p class="workspace__eyebrow">Demo workspace</p>
+        <p v-if="demo" class="workspace__eyebrow">Demo workspace</p>
         <h1>{{ title }}</h1>
         <p class="text-medium-emphasis mt-2">{{ subtitle }}</p>
       </div>

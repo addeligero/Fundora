@@ -51,7 +51,7 @@ describe('App', () => {
     const wrapper = mount(App, { global: { plugins: [createPinia(), routes, vuetify] } })
     try {
       for (const [role, view] of [
-        ['Administrator', 'Recent borrowers'],
+        ['Administrator', 'Sign in to manage Fundora.'],
         ['Collector', 'Assigned borrowers'],
         ['Borrower', 'Payment history'],
       ]) {

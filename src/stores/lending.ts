@@ -2,13 +2,14 @@ import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
 import {
   agreementText,
-  scheduleFor,
+  accountFor,
   schedules,
   today,
   validAmount,
   validDate,
   type LoanInput,
   type Payment,
+  scheduleFor,
 } from './loanSchedule'
 import { collectors, seedLoans, type Investor } from './seedLoans'
 
@@ -16,7 +17,7 @@ export const demoBorrowerId = 'B002'
 export const demoCollectorId = 'C001'
 const key = 'fundora.workspace.v1'
 
-interface Report {
+export interface Report {
   id: string
   borrowerId: string
   installmentId: string
@@ -39,25 +40,9 @@ function readWorkspace(): Workspace {
 export const useLending = defineStore('lending', () => {
   const state = shallowRef(readWorkspace())
   const accounts = computed(() =>
-    state.value.borrowers.map((borrower) => {
-      const installments = scheduleFor(borrower, state.value.payments)
-      const next = installments.find((item) => item.remaining > 0)
-      return {
-        ...borrower,
-        installments,
-        next,
-        status: !next ? 'Completed' : next.status === 'Overdue' ? 'Overdue' : 'Active',
-        balance: installments.reduce(
-          (sum, item) =>
-            sum +
-            item.principal -
-            (item.amount
-              ? Math.round((item.principal * Math.min(item.paid, item.amount)) / item.amount)
-              : item.principal),
-          0,
-        ),
-      } as const
-    }),
+    state.value.borrowers.map((borrower) =>
+      accountFor(borrower, scheduleFor(borrower, state.value.payments)),
+    ),
   )
 
   function update(change: (current: Workspace) => Workspace) {

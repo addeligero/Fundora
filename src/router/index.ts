@@ -12,7 +12,7 @@ const router = createRouter({
     {
       path: '/workspace/admin',
       name: 'admin',
-      component: () => import('@/views/AdminWorkspace.vue'),
+      component: () => import('@/views/AdminPortal.vue'),
     },
     {
       path: '/workspace/collector',

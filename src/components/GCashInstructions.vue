@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ amount?: string }>()
+defineProps<{ amount?: string; live?: boolean }>()
 
 const qr = import.meta.env.VITE_GCASH_QR_IMAGE_URL as string | undefined
 </script>
@@ -21,6 +21,7 @@ const qr = import.meta.env.VITE_GCASH_QR_IMAGE_URL as string | undefined
         Confirm the recipient and amount in GCash before paying. Keep your receipt reference.
       </p>
     </template>
+    <p v-else-if="live" class="text-medium-emphasis">No lender payment QR code is configured.</p>
     <p v-else class="text-medium-emphasis">
       This demo has no payment QR configured. Use a sample receipt reference to try reporting a
       payment.

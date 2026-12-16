@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useLending } from '@/stores/lending'
+import { useAdminLending } from '@/stores/adminLending'
 import { cents, money } from '@/stores/loanSchedule'
 import type { Investor } from '@/stores/seedLoans'
 
-const lending = useLending()
+const lending = useAdminLending()
 const open = ref(false)
 const editing = ref<Investor>()
 const name = ref('')
 const amount = ref('')
 const share = ref('3')
 const error = ref('')
+const saving = ref(false)
 const active = computed(() => lending.state.investors.filter((item) => item.active))
 const capital = computed(() => active.value.reduce((sum, item) => sum + item.amount, 0))
 const monthlyReturn = (item: Investor) => Math.round((item.amount * item.share) / 100)
@@ -25,11 +26,14 @@ function start(investor?: Investor) {
   open.value = true
 }
 
-function save() {
+async function save() {
+  if (saving.value) return
+  saving.value = true
+  error.value = ''
   try {
-    if (editing.value) lending.editShare(editing.value.id, Number(share.value))
+    if (editing.value) await lending.editShare(editing.value.id, Number(share.value))
     else
-      lending.addInvestor({
+      await lending.addInvestor({
         name: name.value,
         amount: cents(amount.value),
         share: Number(share.value),
@@ -37,6 +41,8 @@ function save() {
     open.value = false
   } catch (issue) {
     error.value = (issue as Error).message
+  } finally {
+    saving.value = false
   }
 }
 </script>
@@ -89,7 +95,12 @@ function save() {
       </tbody>
     </v-table>
   </v-card>
-  <v-dialog v-model="open" max-width="480" aria-labelledby="investor-form-heading">
+  <v-dialog
+    v-model="open"
+    :persistent="saving"
+    max-width="480"
+    aria-labelledby="investor-form-heading"
+  >
     <v-card rounded="xl">
       <form @submit.prevent="save">
         <v-card-text class="pa-6">
@@ -123,8 +134,10 @@ function save() {
           />
         </v-card-text>
         <v-card-actions class="justify-end px-6 pb-5"
-          ><v-btn variant="text" @click="open = false">Cancel</v-btn
-          ><v-btn type="submit" color="primary" variant="flat">Save investor</v-btn></v-card-actions
+          ><v-btn variant="text" :disabled="saving" @click="open = false">Cancel</v-btn
+          ><v-btn type="submit" color="primary" variant="flat" :loading="saving"
+            >Save investor</v-btn
+          ></v-card-actions
         >
       </form>
     </v-card>

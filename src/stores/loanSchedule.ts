@@ -112,3 +112,22 @@ export function scheduleFor(loan: Borrower, payments: Payment[], asOf = today())
 }
 
 export type Installment = ReturnType<typeof scheduleFor>[number]
+
+export function accountFor(borrower: Borrower, installments: Installment[]) {
+  const next = installments.find((item) => item.remaining > 0)
+  return {
+    ...borrower,
+    installments,
+    next,
+    status: !next ? 'Completed' : next.status === 'Overdue' ? 'Overdue' : 'Active',
+    balance: installments.reduce(
+      (sum, item) =>
+        sum +
+        item.principal -
+        (item.amount
+          ? Math.round((item.principal * Math.min(item.paid, item.amount)) / item.amount)
+          : item.principal),
+      0,
+    ),
+  } as const
+}
