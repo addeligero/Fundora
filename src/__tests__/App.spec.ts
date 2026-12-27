@@ -83,7 +83,7 @@ describe('App', () => {
     try {
       for (const [role, view] of [
         ['Administrator', 'Sign in to manage Fundora.'],
-        ['Collector', 'Assigned borrowers'],
+        ['Collector', 'Sign in to view assigned borrowers and record collections.'],
         ['Borrower', 'Payment history'],
       ]) {
         const link = wrapper.get(`a[aria-label="Open ${role} workspace"]`)

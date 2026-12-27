@@ -95,7 +95,7 @@ const portals = [
           elevation="2"
           :to="{ name: 'home', hash: '#portals' }"
         >
-          Open demo <v-icon end icon="mdi-arrow-up-right" />
+          View workspaces <v-icon end icon="mdi-arrow-up-right" />
         </v-btn>
       </v-container>
     </header>
@@ -145,7 +145,7 @@ const portals = [
             <p class="kicker">Three views, one source of truth</p>
             <h2 id="portal-heading">Enter the workspace built for your role.</h2>
           </div>
-          <p>Choose a role to explore the workspace with sample data.</p>
+          <p>Sign in as an administrator or collector, or open the borrower demo.</p>
         </div>
         <v-row class="portal-grid">
           <v-col

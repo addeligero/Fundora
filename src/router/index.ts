@@ -29,7 +29,7 @@ const router = createRouter({
     {
       path: '/workspace/collector',
       name: 'collector',
-      component: () => import('@/views/CollectorWorkspace.vue'),
+      component: () => import('@/views/CollectorPortal.vue'),
     },
     {
       path: '/workspace/borrower',

@@ -168,6 +168,7 @@ function paymentSaved(id: string) {
       v-if="recording"
       :account="account"
       :installment-id="recording"
+      :record-payment="lending.recordPayment"
       @close="recording = ''"
       @saved="paymentSaved"
     />

@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue'
-import { useLending, type Account } from '@/stores/lending'
-import { adminLendingKey } from '@/stores/adminLending'
-import { cents, money, today, type Method } from '@/stores/loanSchedule'
+import { computed, ref, watch } from 'vue'
+import type { Account } from '@/stores/lending'
+import { cents, money, today, type Method, type Payment } from '@/stores/loanSchedule'
 
-const props = defineProps<{ account: Account; installmentId?: string; collectorId?: string }>()
+const props = defineProps<{
+  account: Account
+  installmentId?: string
+  collectorId?: string
+  recordPayment: (payment: Omit<Payment, 'id'>) => Promise<string>
+}>()
 const emit = defineEmits<{ close: []; saved: [receipt: string] }>()
-const lending = inject(adminLendingKey, null) ?? useLending()
 const available = computed(() => props.account.installments.filter((item) => item.remaining))
 const installmentId = ref(props.installmentId ?? available.value[0]?.id ?? '')
 const installment = computed(() => available.value.find((item) => item.id === installmentId.value))
@@ -29,7 +32,7 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    const receipt = await lending.recordPayment({
+    const receipt = await props.recordPayment({
       borrowerId: props.account.id,
       installmentId: installmentId.value,
       amount: cents(amount.value),
@@ -112,7 +115,12 @@ async function save() {
         </v-card-text>
         <v-card-actions class="justify-end px-6 pb-5">
           <v-btn variant="text" :disabled="saving" @click="$emit('close')">Cancel</v-btn
-          ><v-btn color="primary" variant="flat" type="submit" :loading="saving"
+          ><v-btn
+            color="primary"
+            variant="flat"
+            type="submit"
+            :loading="saving"
+            :disabled="!installment"
             >Save payment</v-btn
           >
         </v-card-actions>

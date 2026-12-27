@@ -36,7 +36,13 @@ npm install
 3. Copy `.env.example` to `.env.local`. Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project's **Connect** dialog.
 4. Start or restart Vite, open `/#/workspace/admin`, and sign in.
 
-Create a collector from the **Borrowers** tab before adding the first loan. The borrower and collector demo portals still use browser storage.
+### Collector workspace
+
+1. Create the collector's email and password in **Supabase → Authentication → Users**. Copy the user's UUID.
+2. In Fundora's administrator workspace, open **Borrowers → Add collector** and enter the UUID in **Supabase Auth user ID**. Assign the collector when creating a loan.
+3. Open `/#/workspace/collector` and sign in with the collector's credentials.
+
+For an existing collector record created without an Auth user ID, set its `user_id` in the Supabase `collectors` table using the same UUID. Existing loan assignments stay linked to the collector record. The borrower demo still uses browser storage.
 
 ### Compile and Hot-Reload for Development
 

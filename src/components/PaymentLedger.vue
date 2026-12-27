@@ -4,7 +4,10 @@ import { collectorName } from '@/stores/seedLoans'
 import { inject } from 'vue'
 import { adminLendingKey } from '@/stores/adminLending'
 
-defineProps<{ entries: (Payment & { borrowerName?: string })[] }>()
+defineProps<{
+  entries: (Payment & { borrowerName?: string })[]
+  resolveCollectorName?: (id: string) => string
+}>()
 const nameFor = inject(adminLendingKey, null)?.collectorName ?? collectorName
 </script>
 
@@ -27,7 +30,7 @@ const nameFor = inject(adminLendingKey, null)?.collectorName ?? collectorName
         <td>{{ entry.borrowerName ?? entry.borrowerId }}</td>
         <td>{{ entry.method === 'gcash' ? 'GCash' : 'Cash' }}</td>
         <td>{{ money(entry.amount) }}</td>
-        <td>{{ nameFor(entry.recordedBy) }}</td>
+        <td>{{ (resolveCollectorName ?? nameFor)(entry.recordedBy) }}</td>
         <td>{{ entry.reference ?? entry.id }}</td>
       </tr>
     </tbody>

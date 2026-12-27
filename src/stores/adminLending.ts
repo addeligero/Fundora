@@ -1,29 +1,23 @@
 import { computed, inject, reactive, ref, shallowRef, type InjectionKey } from 'vue'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Borrower, LoanInput, Payment } from './loanSchedule'
 import {
-  accountFor,
-  today,
-  type Borrower,
-  type Installment,
-  type LoanInput,
-  type Payment,
-} from './loanSchedule'
+  accountsFromRows,
+  borrowerFromRow,
+  borrowerColumns,
+  installmentColumns,
+  listRows,
+  paymentColumns,
+  paymentFromRow,
+  postPayment,
+  type BorrowerRow,
+  type Collector,
+  type InstallmentRow,
+  type PaymentRow,
+} from './supabaseLending'
 import type { Report } from './lending'
 import type { Investor } from './seedLoans'
 
-type Collector = { id: string; name: string }
-type BorrowerRow = Omit<Borrower, 'gcashNumber' | 'disbursedOn' | 'collectorId'> & {
-  gcash_number: string
-  disbursed_on: string
-  collector_id: string
-}
-type InstallmentRow = Omit<Installment, 'status'> & { borrower_id: string }
-type PaymentRow = Omit<Payment, 'borrowerId' | 'installmentId' | 'recordedBy' | 'reference'> & {
-  borrower_id: string
-  installment_id: string
-  recorded_by: string
-  reference: string | null
-}
 type ReportRow = Omit<Report, 'installmentId' | 'borrowerId' | 'approvedAmount' | 'note'> & {
   installment_id: string
   borrower_id: string
@@ -56,39 +50,7 @@ export function createAdminLending(client: SupabaseClient) {
   const ready = ref(false)
   let lastRefresh = 0
 
-  const accounts = computed(() => {
-    const date = today()
-    const installmentsByBorrower = new Map<string, Installment[]>()
-    for (const { borrower_id, ...installment } of state.value.installments) {
-      const schedule = installmentsByBorrower.get(borrower_id) ?? []
-      schedule.push({
-        ...installment,
-        status:
-          installment.remaining === 0 ? 'Paid' : installment.due < date ? 'Overdue' : 'Upcoming',
-      })
-      installmentsByBorrower.set(borrower_id, schedule)
-    }
-    return state.value.borrowers.map((borrower) =>
-      accountFor(borrower, installmentsByBorrower.get(borrower.id) ?? []),
-    )
-  })
-
-  async function list<Row>(table: string, columns: string, order = 'id') {
-    const rows: Row[] = []
-    const pageSize = 500
-    for (let offset = 0; ; offset += pageSize) {
-      const { data } = await client
-        .from(table)
-        .select(columns)
-        .order(order)
-        .order('id')
-        .range(offset, offset + pageSize - 1)
-        .overrideTypes<Row[], { merge: false }>()
-        .throwOnError()
-      rows.push(...data)
-      if (data.length < pageSize) return rows
-    }
-  }
+  const accounts = computed(() => accountsFromRows(state.value.borrowers, state.value.installments))
 
   async function refresh() {
     const request = ++lastRefresh
@@ -97,49 +59,25 @@ export function createAdminLending(client: SupabaseClient) {
     try {
       const [borrowers, installments, collectors, payments, reports, investors] = await Promise.all(
         [
-          list<BorrowerRow>(
-            'borrowers',
-            'id,name,phone,email,address,gcash_number,principal,disbursed_on,schedule,months,collector_id,agreement',
-            'disbursed_on',
-          ),
-          list<InstallmentRow>(
-            'installments',
-            'id,borrower_id,period,due,principal,interest,amount,paid,remaining,balance',
-            'period',
-          ),
-          list<Collector>('collectors', 'id,name', 'name'),
-          list<PaymentRow>(
-            'payments',
-            'id,borrower_id,installment_id,amount,date,method,reference,recorded_by',
-            'date',
-          ),
-          list<ReportRow>(
+          listRows<BorrowerRow>(client, 'borrowers', borrowerColumns, 'disbursed_on'),
+          listRows<InstallmentRow>(client, 'installments', installmentColumns, 'period'),
+          listRows<Collector>(client, 'collectors', 'id,name', 'name'),
+          listRows<PaymentRow>(client, 'payments', paymentColumns, 'date'),
+          listRows<ReportRow>(
+            client,
             'payment_reports',
             'id,borrower_id,installment_id,amount,reference,submitted,status,approved_amount,note',
             'submitted',
           ),
-          list<Investor>('investors', 'id,name,amount,share,joined,active', 'joined'),
+          listRows<Investor>(client, 'investors', 'id,name,amount,share,joined,active', 'joined'),
         ],
       )
       if (request !== lastRefresh) return
       state.value = {
-        borrowers: borrowers.map(({ gcash_number, disbursed_on, collector_id, ...row }) => ({
-          ...row,
-          gcashNumber: gcash_number,
-          disbursedOn: disbursed_on,
-          collectorId: collector_id,
-        })),
+        borrowers: borrowers.map(borrowerFromRow),
         installments,
         collectors,
-        payments: payments.map(
-          ({ borrower_id, installment_id, recorded_by, reference, ...row }) => ({
-            ...row,
-            borrowerId: borrower_id,
-            installmentId: installment_id,
-            recordedBy: recorded_by,
-            reference: reference ?? undefined,
-          }),
-        ),
+        payments: payments.map(paymentFromRow),
         reports: reports.map(({ borrower_id, installment_id, approved_amount, note, ...row }) => ({
           ...row,
           borrowerId: borrower_id,
@@ -204,17 +142,9 @@ export function createAdminLending(client: SupabaseClient) {
   }
 
   async function recordPayment(input: Omit<Payment, 'id'>) {
-    const { data } = await client
-      .rpc('record_payment', {
-        p_installment_id: input.installmentId,
-        p_amount: input.amount,
-        p_date: input.date,
-        p_method: input.method,
-        p_reference: input.reference,
-      })
-      .throwOnError()
+    const receipt = await postPayment(client, input)
     await refresh()
-    return data as string
+    return receipt
   }
 
   async function reviewReport(id: string, decision: { amount: number } | { note: string }) {
